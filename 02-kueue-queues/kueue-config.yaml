@@ -1,0 +1,38 @@
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ResourceFlavor
+metadata:
+  name: default-gpu-flavor
+spec: {} # Empty spec ensures it instantly matches any incoming generic node capacity
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ClusterQueue
+metadata:
+  name: shared-gpu-cluster-pool
+spec:
+  cohortName: engineering-teams
+  queueingStrategy: BestEffortFIFO
+  stopPolicy: None # Forces the engine admission loop to remain explicitly running
+  namespaceSelector: {} # Fixed: Empty braces match ALL namespaces in the cluster
+  resourceGroups:
+  - coveredResources: ["nvidia.com/gpu"]
+    flavors:
+    - name: default-gpu-flavor
+      resources:
+      - name: "nvidia.com/gpu"
+        nominalQuota: 8
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: team-a-queue
+  namespace: default
+spec:
+  clusterQueue: shared-gpu-cluster-pool
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: team-b-queue
+  namespace: default
+spec:
+  clusterQueue: shared-gpu-cluster-pool

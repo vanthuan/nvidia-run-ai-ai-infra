@@ -1,0 +1,5 @@
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ResourceFlavor
+metadata:
+  name: default-gpu-flavor
+# No complex node labels or taints are added here, allowing all workloads to match it

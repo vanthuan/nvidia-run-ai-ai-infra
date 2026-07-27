@@ -1,0 +1,15 @@
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: LocalQueue
+metadata:
+  name: team-a-queue
+  namespace: default # Explicit namespace mapping
+spec:
+  clusterQueue: shared-gpu-cluster-pool
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: LocalQueue
+metadata:
+  name: team-b-queue
+  namespace: default # Explicit namespace mapping
+spec:
+  clusterQueue: shared-gpu-cluster-pool

@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: distributed-pytorch-training-job
+  namespace: default
+  labels:
+    kueue.x-k8s.io/queue-name: team-a-queue # Tells Kueue to automatically intercept and manage this job
+spec:
+  parallelism: 2 # Gang scheduling requirement: Creates exactly 2 pods
+  completions: 2
+  template:
+    metadata:
+      labels:
+        kai-scheduler.io/pod-group: pytorch-training-group # Assigns pods to the KAI Scheduler group
+    spec:
+      schedulerName: kai-scheduler # Bypasses default scheduler to use KAI
+      restartPolicy: Never
+      containers:
+      - name: pytorch
+        image: pytorch/pytorch:latest
+        command: ["python", "-c", "import torch; print('CUDA available:', torch.cuda.is_available())"]
+        resources:
+          requests:
+            nvidia.com/gpu: 1
+          limits:
+            nvidia.com/gpu: 1

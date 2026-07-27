@@ -1,0 +1,26 @@
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: Workload
+metadata:
+  name: distributed-pytorch-training
+  namespace: default
+spec:
+  queueName: team-a-queue # Fixed: Explicitly declare the target queue in v1beta2 schema
+  podSets:
+  - count: 2
+    name: training-nodes
+    template:
+      metadata:
+        labels:
+          kai-scheduler.io/pod-group: pytorch-training-group
+      spec:
+        schedulerName: kai-scheduler
+        restartPolicy: Never
+        containers:
+        - name: pytorch
+          image: pytorch/pytorch:latest
+          command: ["python", "-c", "import torch; print('CUDA available:', torch.cuda.is_available())"]
+          resources:
+            requests:
+              nvidia.com/gpu: 1
+            limits:
+              nvidia.com/gpu: 1

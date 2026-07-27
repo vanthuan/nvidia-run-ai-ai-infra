@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shared-inference-service
+  namespace: default
+  labels:
+    kueue.x-k8s.io/queue-name: team-b-queue # Uses Team B's allocation limits
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fractional-inference
+  template:
+    metadata:
+      labels:
+        app: fractional-inference
+    spec:
+      schedulerName: kai-scheduler # Leverages KAI for localized host consolidation
+      containers:
+      - name: llm-serving
+        image: vllm/vllm-openai:latest
+        args: ["--model", "facebook/opt-125m"]
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            nvidia.com/gpu: "1" # Grabs 1 of the 4 fractional slices created in Step 1
+          limits:
+            nvidia.com/gpu: "1"

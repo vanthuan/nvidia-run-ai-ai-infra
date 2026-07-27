@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: nvidia-dcgm-exporter
+  namespace: gpu-operator-resources
+  labels:
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: nvidia-dcgm-exporter
+  endpoints:
+  - targetPort: 9400 # Direct hit to the raw container port, bypassing port name mismatches
+    interval: 10s
+    path: /metrics
+    metricRelabelings:
+    - sourceLabels: [__name__]
+      regex: '(DCGM_FI_DEV_GPU_UTIL|DCGM_FI_DEV_MEM_COPY_UTIL|DCGM_FI_DEV_FB_USED|DCGM_FI_DEV_FB_FREE)'
+      action: keep
+

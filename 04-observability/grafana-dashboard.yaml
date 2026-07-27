@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-nvidia-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+  annotations:
+    grafana.org/folder: "AI Infrastructure"
+data:
+  nvidia-dcgm-dashboard.json: |-
+    {
+      "annotations": { "list": [] },
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 0,
+      "id": 12239,
+      "links": [],
+      "liveNow": false,
+      "panels": [
+        {
+          "title": "GPU Resource Consumption by Kueue Engine Queue",
+          "type": "timeseries",
+          "datasource": { "type": "prometheus" },
+          "targets": [
+            {
+              "expr": "sum(DCGM_FI_DEV_GPU_UTIL * on(pod) group_left(namespace) kube_pod_labels) by (label_kueue_x_k8s_io_queue_name)",
+              "legendFormat": "Queue: {{label_kueue_x_k8s_io_queue_name}}"
+            }
+          ]
+        }
+      ],
+      "refresh": "5s",
+      "schemaVersion": 36,
+      "style": "dark",
+      "tags": ["nvidia", "kueue", "runai-alternative"],
+      "time": { "from": "now-1h", "to": "now" },
+      "title": "NVIDIA Run:ai Open-Source Alternative Telemetry",
+      "version": 1
+    }
